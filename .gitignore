@@ -1,7 +1,7 @@
-*.pyc
 /build/
 /dist/
-Lurlene.egg-info/*
-!Lurlene.egg-info/PKG-INFO
-/setup.py
+/*.egg-info/
+__pycache__/
 /pyproject.toml
+/setup.py
+/uv.lock
