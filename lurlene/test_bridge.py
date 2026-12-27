@@ -104,3 +104,21 @@ class TestAdjustFrameIndex(TestCase):
         self.assertEqual(100.5, self.adjust(100+55))
         self.assertEqual(100.5, self.adjust(100+110+55))
         self.assertEqual(100+120+120+50, self.adjust(100+110+110+50))
+
+    def test_rebuild(self):
+        self.oldsections = self.A, self.B, self.B
+        self.g['sections'] = self.C, (self.Pattern(11),), (self.Pattern(11),)
+        self.assertEqual(.5, self.adjust(50.5))
+        self.assertEqual(120+55.5, self.adjust(100+55.5))
+        self.assertEqual(120+110+55.5, self.adjust(100+110+55.5))
+        self.assertEqual(120+110+110+120+55.5, self.adjust(100+110+110+100+55.5))
+
+    def test_shiftandrebuild(self):
+        self.oldsections = self.A, self.B
+        self.g['sections'] = self.C, self.A, (self.Pattern(11),)
+        self.assertEqual(120+100+55.5, self.adjust(100+55.5))
+
+    def test_ambiguousreplace(self):
+        self.oldsections = self.A, self.B, self.B
+        self.g['sections'] = self.A, (self.Pattern(11),)
+        self.assertEqual(100.5, self.adjust(100+55.5))

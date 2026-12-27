@@ -113,6 +113,11 @@ class LiveCodingBridge:
                     return j1 + self.context.get('sections')[j1:j2].index(oldsection), sectionframe
             for tag, i1, i2, j1, j2 in opcodes:
                 if tag in {'delete', 'replace'} and i1 <= oldsectionindex and oldsectionindex < i2:
+                    # A live edit can rebuild every section object without changing its duration.
+                    if 'replace' == tag and i2 - i1 == j2 - j1:
+                        newsectionindex = j1 + oldsectionindex - i1
+                        if oldsections.framecount(oldsectionindex) == self.context.sections.framecount(newsectionindex):
+                            return newsectionindex, sectionframe
                     return j1, self.bias
             return 0, self.bias # TODO: Test this case
         return baseframe + self.context.sections.startframe(sectionindexandframe[0]) + sectionindexandframe[1]

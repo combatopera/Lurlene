@@ -138,6 +138,9 @@ class Sections:
     def startframe(self, sectionindex):
         return self.sectionends[sectionindex - 1] if sectionindex else 0
 
+    def framecount(self, sectionindex):
+        return self.sectionends[sectionindex] - self.startframe(sectionindex)
+
     def sectionandframe(self, frameindex):
         localframe = frameindex % self.sectionends[-1]
         i = bisect.bisect(self.sectionends, localframe)
