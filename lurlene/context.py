@@ -77,6 +77,12 @@ class Context:
         if self.slowlock.acquire(False):
             try:
                 with self.fastlock:
+                    # The outgoing frame may have overwritten a pending edit via global.
+                    for name, value in self.fastupdates.items():
+                        if value is self.deleted:
+                            self.fastglobals.pop(name, None)
+                        else:
+                            self.fastglobals[name] = value
                     self.snapshot = self.fastglobals.copy()
                     self.fastupdates.clear()
             finally:

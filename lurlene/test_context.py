@@ -67,3 +67,32 @@ sections = [x, y]''')
         self.assertIs(s, self.c.get('sections'))
         self.c.flip()
         self.assertEqual([self.c.get('y'), self.c.get('z')], self.c.get('sections'))
+
+    def test_update_survives_last_frame(self):
+        self.c.update('''tonic = 1
+def frame():
+    global tonic, mode
+    tonic = 2
+    mode = 3''')
+        self.c.flip()
+        self.c.update('tonic = 8')
+        self.c.get('frame')()
+        self.assertEqual(2, self.c.get('tonic'))
+        self.c.flip()
+        self.assertEqual(8, self.c.get('tonic'))
+        self.assertEqual(3, self.c.get('mode'))
+        self.c.get('frame')()
+        self.c.flip()
+        self.assertEqual(2, self.c.get('tonic'))
+
+    def test_delete_survives_last_frame(self):
+        self.c.update('''tonic = 1
+def frame():
+    global tonic
+    tonic = 2''')
+        self.c.flip()
+        self.c.update('del tonic')
+        self.c.get('frame')()
+        self.c.flip()
+        with self.assertRaises(Context.NoSuchGlobalException):
+            self.c.get('tonic')
